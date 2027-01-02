@@ -21,11 +21,11 @@ chmod 600 "$WORK/secrets/grafana_admin_password"
 sudo chown 472:0 "$WORK/secrets/grafana_admin_password"
 grafana_login="$(curl_config user "admin:$GRAFANA_PASSWORD")"
 # The files a reader gets by default, for the image a reader runs by default.
-# The log rules come from cert-converter, which keeps a LogQL file.
+# The log rules come from docker-fclones-scheduler, which keeps a LogQL file.
 (
   cd "$WORK"
   bash fetch.sh plex-exporter promql
-  bash fetch.sh cert-converter logql
+  bash fetch.sh docker-fclones-scheduler logql
   bash fetch.sh plex-exporter dashboard
 )
 
@@ -45,7 +45,7 @@ wait_for 60 "Prometheus is ready" http_ok http://127.0.0.1:9090/-/ready
 loki_rules() {
   local rules
   rules="$(curl -fsS http://127.0.0.1:3100/loki/api/v1/rules)" || return 1
-  grep -q 'name: cert-converter' <<<"$rules"
+  grep -q 'name: fclones' <<<"$rules"
 }
 wait_for 120 "Loki's ruler loaded the shipped LogQL rules" loki_rules
 

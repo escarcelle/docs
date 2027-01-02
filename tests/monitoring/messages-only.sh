@@ -18,7 +18,7 @@ remove_probes() {
   [ "${#PROBES[@]}" -eq 0 ] || docker rm --force "${PROBES[@]}" >/dev/null 2>&1 || true
 }
 CLEANUP_FUNCS+=(remove_probes)
-for name in alert-test caddy cert-converter not-listed; do
+for name in alert-test caddy fclones not-listed; do
   ! docker container inspect "$name" >/dev/null 2>&1 || die "a container named $name exists on this host"
 done
 
@@ -42,7 +42,7 @@ run() {
 }
 run alert-test alpine:3.24.2 sh -c 'sleep 10; echo "level=INFO msg=\"calm line\""; echo "level=INFO msg=\"calm line, a peer said level=ERROR\""; echo "time=2026-01-02T03:04:05.678Z level=ERROR msg=\"text error\""; sleep 5; echo "level=ERROR msg=\"second error\""; sleep 600'
 run caddy alpine:3.24.2 sh -c 'sleep 10; echo "{\"level\":\"error\",\"msg\":\"json error\"}"; sleep 5; exit 3'
-run cert-converter --health-cmd false --health-interval 2s --health-retries 2 alpine:3.24.2 sleep 600
+run fclones --health-cmd false --health-interval 2s --health-retries 2 alpine:3.24.2 sleep 600
 run not-listed alpine:3.24.2 sh -c 'sleep 10; echo "level=ERROR msg=\"unlisted error\""; sleep 600'
 
 wait_for 60 "an error line as text sent a message" at_least_one 'text error'
@@ -51,9 +51,9 @@ curl -fsS http://127.0.0.1:8080/ | jq --exit-status 'any(.[]; .title == "alert-t
   || die "no message is titled after its container"
 wait_for 60 "a crash sent a message" at_least_one '(?i)caddy.*(crash|exit)|(crash|exit).*caddy'
 wait_for 60 "a failed health check sent a message" at_least_one '(?i)unhealthy'
-docker rm --force cert-converter >/dev/null
-run cert-converter --memory 16m --memory-swap 16m alpine:3.24.2 sh -c 'sleep 10; tail /dev/zero'
-wait_for 60 "an out-of-memory stop sent a message" at_least_one '(?i)cert-converter.*(oom|memory)|(oom|memory).*cert-converter'
+docker rm --force fclones >/dev/null
+run fclones --memory 16m --memory-swap 16m alpine:3.24.2 sh -c 'sleep 10; tail /dev/zero'
+wait_for 60 "an out-of-memory stop sent a message" at_least_one '(?i)fclones.*(oom|memory)|(oom|memory).*fclones'
 
 sleep 15
 [ "$(messages 'calm line')" = 0 ] || die "an INFO line sent a message"
