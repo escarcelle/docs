@@ -4,7 +4,7 @@
 #   bash fetch.sh <repository> logql       log alert rules, for Loki
 #   bash fetch.sh <repository> promql      metric alert rules, for Prometheus
 #   bash fetch.sh <repository> dashboard   the Grafana dashboard of the latest release
-# <repository> is the app's repository name on GitHub, such as knell or docker-caddy.
+# <repository> is the app's repository name on GitHub, such as knell or docker-nut-upsd.
 # Add a version tag such as v2.2.1 after the kind to download that release instead of the newest files.
 set -euo pipefail
 
